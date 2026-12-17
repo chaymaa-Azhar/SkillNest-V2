@@ -10,7 +10,6 @@ CREATE TABLE categories (
 );
 
 INSERT INTO categories (nom, description) VALUES
-('Développement Web', 'Cours HTML, CSS, JavaScript et frameworks'),
 ('Base de données', 'Modélisation et requêtes SQL');
 
 SELECT * FROM categories;
