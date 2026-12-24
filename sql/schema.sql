@@ -34,6 +34,35 @@ create TABLE courses (
 );
 SELECT * FROM courses;
 
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
+    mot_de_passe VARCHAR(255) NOT NULL,
+    role ENUM('apprenant', 'admin') NOT NULL DEFAULT 'apprenant',
+    date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE lessons (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    course_id INT NOT NULL,
+    titre VARCHAR(150) NOT NULL,
+    position INT NOT NULL CHECK (position > 0),
+    duree_minutes INT NOT NULL CHECK (duree_minutes > 0),
+    UNIQUE (course_id, position),
+    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE CASCADE
+);
+
+CREATE TABLE enrollments (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    course_id INT NOT NULL,
+    date_inscription DATE NOT NULL DEFAULT (CURRENT_DATE),
+    progression INT NOT NULL DEFAULT 0 CHECK (progression BETWEEN 0 AND 100),
+    UNIQUE (user_id, course_id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (course_id) REFERENCES courses(id) ON DELETE RESTRICT
+);
 
 
 
