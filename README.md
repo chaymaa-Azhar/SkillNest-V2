@@ -1,84 +1,133 @@
-# SkillNest — Base de Données Catalogue (MySQL & Docker)
+# SkillNest V2 : plateforme de cours en ligne (MySQL, PHP PDO et Docker Compose)
 
 ## Présentation du projet
-SkillNest souhaite lancer sa plateforme de cours en ligne (gratuits ou payants : Développement Web, Data, Design, Marketing, Langues…). Ce projet consiste à mettre en place une base de données relationnelle fiable en ligne de commande pour structurer le catalogue : chaque cours appartient à une seule catégorie (`1:N`), avec les contraintes d'intégrité nécessaires, l'insertion d'un jeu de données de test, les opérations CRUD, les requêtes de consultation et les statistiques.
+
+SkillNest est une plateforme de cours en ligne, gratuits ou payants. La V1 contenait le catalogue (catégories et cours). La V2 ajoute les comptes, les leçons, les inscriptions, des requêtes multi-tables et une première application PHP.
+
+- **Visiteur** : consulte et filtre les cours publiés, voit les leçons, crée un compte.
+- **Apprenant** : se connecte, s'inscrit à un cours, consulte « Mes cours ».
+- **Administrateur** : ajoute des cours (enregistrés en brouillon).
 
 ## Technologies
-- **MySQL** (base de données relationnelle en ligne de commande)
-- **Docker** (conteneurisation de la base de données `skillnest-db`)
-- **SQL (DDL, DML, DQL)**
-- **Git & GitHub** (gestion de version, branches, commits et Pull Requests)
 
-## Informations et types de chaque table
+- MySQL 8.4
+- PHP 8.3 avec Apache et PDO
+- Docker et Docker Compose
+- HTML et CSS
+- Git et GitHub
 
-### Table `categories`
-Permet de regrouper les cours par thème.
+## Diagrammes
 
-| Colonne | Type SQL | Contraintes / Détails |
-| :--- | :--- | :--- |
-| `id` | `INT` | `AUTO_INCREMENT`, `PRIMARY KEY` |
-| `nom` | `VARCHAR(100)` | `NOT NULL`, `UNIQUE` |
-| `description` | `TEXT` | Facultative |
-| `date_creation` | `DATE` | `NOT NULL`, valeur par défaut `(CURRENT_DATE)` |
+### Cas d'utilisation
+![Diagramme de cas d'utilisation](docs/use-case.png)
 
-### Table `courses`
-Stocke les informations et le suivi de chaque cours, reliée à `categories` via `category_id`.
+### ERD
+![ERD](docs/erd.png)
 
-| Colonne | Type SQL | Contraintes / Détails |
-| :--- | :--- | :--- |
-| `id` | `INT` | `AUTO_INCREMENT`, `PRIMARY KEY` |
-| `titre` | `VARCHAR(150)` | `NOT NULL` |
-| `description_courte` | `VARCHAR(255)` | `NOT NULL` |
-| `formateur` | `VARCHAR(100)` | `NOT NULL` |
-| `niveau` | `ENUM('debutant', 'intermediaire', 'avance')` | `NOT NULL` |
-| `langue` | `ENUM('fr', 'ar', 'en')` | `NOT NULL`, défaut `'fr'` |
-| `duree_heures` | `INT` | `NOT NULL`, `CHECK (duree_heures > 0)` |
-| `prix` | `DECIMAL(8,2)` | `NOT NULL`, défaut `0`, `CHECK (prix >= 0)` |
-| `note` | `DECIMAL(2,1)` | Facultative, `CHECK (note BETWEEN 0 AND 5)` |
-| `nb_inscrits` | `INT` | `NOT NULL`, défaut `0`, `CHECK (nb_inscrits >= 0)` |
-| `statut` | `ENUM('publie', 'brouillon')` | `NOT NULL`, défaut `'brouillon'` |
-| `date_publication` | `DATE` | Facultative |
-| `category_id` | `INT` | `NOT NULL`, `FOREIGN KEY` vers `categories(id)` avec `ON DELETE RESTRICT` et `ON UPDATE CASCADE` |
+## Base de données
 
-## Commandes Docker et MySQL utilisées
+| Table | Rôle |
+|---|---|
+| `categories` | Thèmes des cours |
+| `courses` | Catalogue des cours |
+| `users` | Comptes (apprenant ou admin), mot de passe haché |
+| `lessons` | Leçons d'un cours |
+| `enrollments` | Inscriptions (table d'association entre `users` et `courses`) |
 
-### Docker
+**Relations**
+- `categories` 1:N `courses`
+- `courses` 1:N `lessons`
+- `users` N:N `courses`, à travers `enrollments`
+
+**Principales règles**
+- Une seule leçon par position dans un cours : `UNIQUE (course_id, position)`.
+- Une seule inscription par apprenant et par cours : `UNIQUE (user_id, course_id)`.
+- Progression entre 0 et 100, position et durée supérieures à 0 : `CHECK`.
+- La suppression d'un cours supprime ses leçons : `ON DELETE CASCADE`.
+- Un cours qui a des inscrits ne peut pas être supprimé : `ON DELETE RESTRICT`.
+
+## Lancement avec Docker Compose
+
 ```bash
-# Démarrer le conteneur MySQL
-docker start skillnest-db
-
-# Ou créer et lancer un nouveau conteneur MySQL
-docker run -d --name skillnest-db -e MYSQL_ROOT_PASSWORD=root -p 3306:3306 mysql:8.0
-
-# Ouvrir un terminal interactif dans le conteneur
-docker exec -it skillnest-db bash
+git clone https://github.com/chaymaa-Azhar/SkillNest-V2.git
+cd SkillNest-V2
+docker compose up -d --build
+docker compose ps
 ```
 
-### MySQL (en ligne de commande)
-```bash
-# Se connecter au serveur MySQL
-mysql -u root -p
+Application : http://localhost:8080
 
-# Vérifier les bases, tables et structure
-SHOW DATABASES;
-USE skillnest;
-SHOW TABLES;
-DESCRIBE categories;
-DESCRIBE courses;
+Au premier démarrage, MySQL exécute automatiquement `sql/schema.sql` puis `sql/seed.sql`.
+
+```bash
+# Arrêter le projet (les données sont conservées)
+docker compose down
+
+# Repartir d'une base neuve (efface les données)
+docker compose down -v
+docker compose up -d --build
+
+# Exécuter les requêtes multi-tables
+docker compose exec -T db mysql -uroot -proot skillnest -t < sql/queries.sql
 ```
 
-### Exécution des scripts SQL depuis le terminal
-```bash
-docker exec -i skillnest-db mysql -u root -p < schema.sql
-docker exec -i skillnest-db mysql -u root -p < seed.sql
-docker exec -i skillnest-db mysql -u root -p < crud.sql
-docker exec -i skillnest-db mysql -u root -p < queries.sql
+## Comptes de test
+
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@skillnest.ma` | `Test1234!` |
+| Apprenant | `sara@mail.com` | `Test1234!` |
+
+## Structure du projet
+
+```text
+├── docker-compose.yml
+├── Dockerfile
+├── sql/            schema.sql, seed.sql, queries.sql, tests_contraintes.sql
+├── src/            pages PHP, style.css, config/database.php
+├── docs/           diagrammes et documentation
+└── screenshots/    captures d'écran
 ```
 
-## Ordre d'exécution des scripts
-Les scripts doivent être exécutés dans cet ordre précis sur une base propre :
+## Tests des contraintes
 
-1. **`schema.sql`** : supprime la base si elle existe, crée la base `skillnest` ainsi que les tables `categories` et `courses` avec leurs clés et contraintes.
-2. **`seed.sql`** : insère les données initiales (catégories et cours) pour alimenter le catalogue et tester les requêtes.
-3. **`crud.sql`** : exécute les opérations d'ajout (`INSERT`), de mise à jour (`UPDATE`), de suppression (`DELETE`) ainsi que les tests de contraintes d'intégrité.
-4. **`queries.sql`** : exécute les requêtes de consultation du catalogue (filtres, tris, limites, valeurs distinctes/nulles) et les requêtes statistiques (`COUNT`, `AVG`, `ROUND`, `MIN`, `MAX`, `SUM`, `GROUP BY`, `HAVING`).
+Le fichier `sql/tests_contraintes.sql` contient deux insertions qui doivent échouer :
+
+| Test | Erreur attendue | Raison |
+|---|---|---|
+| Double inscription | 1062 (Duplicate entry) | `UNIQUE (user_id, course_id)` |
+| Progression à 120 | 3819 (Check constraint violated) | `CHECK (progression BETWEEN 0 AND 100)` |
+
+## Pourquoi ne pas se fier à `nb_inscrits` ?
+
+La colonne `courses.nb_inscrits`, héritée de la V1, est une valeur saisie à la main. Le nombre réel d'inscriptions se calcule avec `COUNT` sur la table `enrollments`, et les deux valeurs ne correspondent pas.
+
+Quand la même information est stockée à deux endroits, ils peuvent se contredire. La source fiable est donc `enrollments` :
+
+```sql
+SELECT c.titre, c.nb_inscrits AS stocke, COUNT(e.id) AS reel
+FROM courses c
+LEFT JOIN enrollments e ON e.course_id = c.id
+GROUP BY c.id, c.titre, c.nb_inscrits;
+```
+
+## Tests de sécurité : injection SQL
+
+### Formulaire de connexion
+Saisie dans le champ email : `' OR '1'='1`. La connexion est refusée.
+
+![Injection dans la connexion](screenshots/v2/09-injection-login.png)
+
+### URL d'un cours
+URL testée : `course.php?id=' OR '1'='1`. Le résultat est « Cours introuvable ».
+
+![Injection dans l'URL](screenshots/v2/10-injection-url.png)
+
+### Protections utilisées
+- Les requêtes qui reçoivent une saisie sont préparées (`prepare` et `execute`) : la saisie reste une donnée et n'est pas exécutée comme du SQL.
+- Les textes affichés sont échappés avec `htmlspecialchars`.
+- Les mots de passe sont hachés avec `password_hash` et vérifiés avec `password_verify`.
+
+## Documentation
+
+Les concepts du Sprint IV sont regroupés dans [docs/SkillNest_Documentation.pdf](docs/SkillNest_Documentation.pdf).

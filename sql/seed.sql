@@ -1,11 +1,12 @@
+SET NAMES utf8mb4;
 use skillnest;
-INSERT INTO categories(nom,description) VALUES
-('design degital','ui et ux'),
-('Data', 'Analyse, statistiques et machine learning'),
-('Marketing', 'Marketing digital, SEO et publicité en ligne'),
-('Langues', 'Apprendre et perfectionner une langue'),
-('Gestion de projet', 'Méthodes agiles et organisation du travail'),
-('Développement Web', 'HTML, CSS, JavaScript et frameworks');
+INSERT INTO categories (nom, description) VALUES
+('Développement Web', 'HTML, CSS, JavaScript et frameworks'),
+('Data', 'Analyse et statistiques'),
+('Design digital', 'UI et UX'),
+('Marketing', 'Marketing digital et SEO'),
+('Langues', 'Apprendre une langue'),
+('Gestion de projet', 'Méthodes agiles');
 
 insert INTO courses(titre, description_courte, formateur, niveau, langue, duree_heures, prix, note, nb_inscrits, statut, date_publication, category_id)VALUES
 ('HTML et CSS pour débutants', 'Construire sa première page web', 'Sara Benali', 'debutant', 'fr', 10, 0.00, 4.6, 310, 'publie', '2026-01-12', 1),
@@ -40,6 +41,51 @@ insert INTO courses(titre, description_courte, formateur, niveau, langue, duree_
 
 
 
--- 
--- 6 catégories et 25 cours
--- (3 niveaux, 3 langues, 8 formateurs, 5 cours gratuits, 4 brouillons, publiés sur plusieurs mois), 
+-- =========================================
+-- V2 : users, lessons, enrollments
+-- Mot de passe de test pour tous les comptes : Test1234!
+-- =========================================
+
+-- 1 admin + 8 apprenants
+INSERT INTO users (nom, email, mot_de_passe, role) VALUES
+('Admin SkillNest', 'admin@skillnest.ma', '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'admin'),
+('Sara Alami',      'sara@mail.com',      '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Ahmed Bennani',   'ahmed@mail.com',     '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Yasmine Idrissi', 'yasmine@mail.com',   '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Omar Tazi',       'omar@mail.com',      '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Salma Chraibi',   'salma@mail.com',     '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Youssef Berrada', 'youssef@mail.com',   '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Hajar Lahlou',    'hajar@mail.com',     '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant'),
+('Mehdi Fassi',     'mehdi@mail.com',     '$2y$10$b5II0hKueCkoqgZFOmXnEuBvahgoE.nlW5CaWZTJalsfUXnu0WhT2', 'apprenant');
+
+-- 3 leçons pour chacun des 6 premiers cours
+INSERT INTO lessons (course_id, titre, position, duree_minutes) VALUES
+(1, 'Introduction',        1, 10),
+(1, 'Les bases',           2, 25),
+(1, 'Premier projet',      3, 30),
+(2, 'Présentation',        1, 12),
+(2, 'Les fondamentaux',    2, 35),
+(2, 'Exercices pratiques', 3, 40),
+(3, 'Mise en place',       1, 15),
+(3, 'Concepts clés',       2, 30),
+(3, 'Cas concret',         3, 45),
+(4, 'Introduction',        1, 10),
+(4, 'Les outils',          2, 20),
+(4, 'Mini projet',         3, 50),
+(5, 'Découverte',          1, 15),
+(5, 'Pratique guidée',     2, 30),
+(5, 'Projet final',        3, 60),
+(6, 'Introduction',        1, 10),
+(6, 'Approfondissement',   2, 40),
+(6, 'Évaluation',          3, 20);
+
+-- 20 inscriptions (user_id 2 à 9, cours 1 à 6)
+INSERT INTO enrollments (user_id, course_id, progression) VALUES
+(2, 1, 100), (2, 2, 60),  (2, 3, 20),
+(3, 1, 40),  (3, 4, 0),   (3, 2, 25),
+(4, 1, 75),  (4, 2, 30),  (4, 5, 10),
+(5, 2, 90),  (5, 3, 55),  (5, 6, 5),
+(6, 3, 100), (6, 6, 45),
+(7, 1, 15),  (7, 4, 80),  (7, 2, 0),
+(8, 5, 35),  (8, 6, 100),
+(9, 1, 50);
