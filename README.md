@@ -19,10 +19,10 @@ SkillNest est une plateforme de cours en ligne, gratuits ou payants. La V1 conte
 ## Diagrammes
 
 ### Cas d'utilisation
-![Diagramme de cas d'utilisation](docs/use-case.png)
+![Diagramme de cas d'utilisation](docs/uml.png)
 
 ### ERD
-![ERD](docs/erd.png)
+![ERD](docs/ERD.png)
 
 ## Base de données
 
