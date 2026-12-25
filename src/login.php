@@ -44,7 +44,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <?php } ?>
 
 <form method="post">
-    <p>Email : <input type="text" name="email"></p>
+   <p>Email : <input type="text" name="email" value="<?php echo htmlspecialchars($_POST["email"] ?? ""); ?>"></p>   
     <p>Mot de passe : <input type="password" name="mot_de_passe"></p>
     <button type="submit">Se connecter</button>
 </form>
