@@ -1,11 +1,12 @@
+SET NAMES utf8mb4;
 use skillnest;
-INSERT INTO categories(nom,description) VALUES
-('design degital','ui et ux'),
-('Data', 'Analyse, statistiques et machine learning'),
-('Marketing', 'Marketing digital, SEO et publicité en ligne'),
-('Langues', 'Apprendre et perfectionner une langue'),
-('Gestion de projet', 'Méthodes agiles et organisation du travail'),
-('Développement Web', 'HTML, CSS, JavaScript et frameworks');
+INSERT INTO categories (nom, description) VALUES
+('Développement Web', 'HTML, CSS, JavaScript et frameworks'),
+('Data', 'Analyse et statistiques'),
+('Design digital', 'UI et UX'),
+('Marketing', 'Marketing digital et SEO'),
+('Langues', 'Apprendre une langue'),
+('Gestion de projet', 'Méthodes agiles');
 
 insert INTO courses(titre, description_courte, formateur, niveau, langue, duree_heures, prix, note, nb_inscrits, statut, date_publication, category_id)VALUES
 ('HTML et CSS pour débutants', 'Construire sa première page web', 'Sara Benali', 'debutant', 'fr', 10, 0.00, 4.6, 310, 'publie', '2026-01-12', 1),
